@@ -69,7 +69,7 @@ IMPRINT_SERVICE_NAME=my-app           # Default: APP_NAME
 IMPRINT_ENABLED=true                  # Enable/disable tracing
 IMPRINT_DEBUG=false                   # Debug logging
 IMPRINT_SAMPLING_RATE=1.0             # Sample rate (0.0-1.0)
-IMPRINT_INGEST_URL=https://api.imprint.cloud/v1/spans
+IMPRINT_INGEST_URL=https://ingest.imprint.cloud/v1/spans
 
 # Instrumentation toggles
 IMPRINT_INSTRUMENT_HTTP=true
@@ -297,3 +297,14 @@ The SDK uses OpenTelemetry-compatible semantic conventions:
 ## License
 
 MIT
+
+## Async Export Rule
+
+Imprint SDKs **must not perform HTTP on the caller (request) thread**. Recording
+a span/log/metric is a non-blocking enqueue; reaching `batch_size` signals the
+background worker, which owns all export I/O. Buffer overflow drops (backpressure).
+Synchronous flush is only allowed at shutdown.
+
+**This SDK:** ❌ must fix — inherits imprint-php; flush via terminable middleware or a queued job after the response.
+
+Full rule + runtime-specific guidance: `imprint-internal/docs/sdk-async-export-rule.md`.
